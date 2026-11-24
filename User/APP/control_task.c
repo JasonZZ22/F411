@@ -14,16 +14,16 @@
 /* 正 roll 为从尾向镖头看顺时针；以下增益需根据飞行数据调试。 */
 /* 需要保持的 roll 角，单位 °；当前目标为 0°。 */
 #define ROLL_TARGET_DEG 0.0f
-/* 角度环比例增益：roll 角误差（°）乘以该值，得到目标角速度（°/s）。 */
-#define ROLL_ANGLE_KP_PER_S 2.0f
-/* 角速度误差（°/s）到尾翼偏转角（°）；原 0.4 μs/(°/s) 对应 0.048 °/(°/s)。 */
+/* 角度环比例增益：roll 角误差（°）乘以该值，得到目标角速度（°/s）。偏转角度的增益 */
+#define ROLL_ANGLE_KP_PER_S 10.0f
+/* 角速度误差（°/s）到尾翼偏转角（°）；原 0.4 μs/(°/s) 对应 0.048 °/(°/s)。 偏转速度的增益 */
 #define ROLL_RATE_KP_DEG_PER_DPS 0.096f
 /* 角度环输出的目标角速度限幅，单位 °/s，正负方向共用。 */
 #define ROLL_RATE_LIMIT_DPS 150.0f
 /* roll 单独可使用的最大尾翼偏转角。 */
-#define ROLL_DEFLECTION_LIMIT_DEG 15.0f
+#define ROLL_DEFLECTION_LIMIT_DEG 30.0f
 /* roll 与 yaw 混合后每片尾翼相对中位的最大偏转角。 */
-#define FIN_DEFLECTION_LIMIT_DEG 15.0f
+#define FIN_DEFLECTION_LIMIT_DEG 45.0f
 /* 实测尾翼角度标定：500～2500 μs 对应 0～180°，1500 μs 为装配中位。 */
 #define SERVO_PULSE_MIN_US 500.0f
 #define SERVO_PULSE_MAX_US 2500.0f

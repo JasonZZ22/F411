@@ -1,8 +1,6 @@
 f411\comm_task.o: ../User/APP/comm_task.c
 f411\comm_task.o: ../User/APP/comm_task.h
 f411\comm_task.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h
-f411\comm_task.o: ../User/APP/protocol.h
-f411\comm_task.o: ../User/APP/ins_task.h
 f411\comm_task.o: ../Core/Inc/bmi088.h
 f411\comm_task.o: ../Core/Inc/main.h
 f411\comm_task.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h
@@ -39,6 +37,9 @@ f411\comm_task.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_spi.h
 f411\comm_task.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim.h
 f411\comm_task.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim_ex.h
 f411\comm_task.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h
+f411\comm_task.o: ../Core/Inc/imu_solver.h
+f411\comm_task.o: ../User/APP/control_task.h
+f411\comm_task.o: ../User/APP/protocol.h
 f411\comm_task.o: ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2/cmsis_os.h
 f411\comm_task.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h
 f411\comm_task.o: ../Core/Inc/FreeRTOSConfig.h
@@ -50,3 +51,4 @@ f411\comm_task.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/mpu_wrapper
 f411\comm_task.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/task.h
 f411\comm_task.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/list.h
 f411\comm_task.o: ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2/cmsis_os2.h
+f411\comm_task.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\string.h

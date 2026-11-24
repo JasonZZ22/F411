@@ -1,4 +1,5 @@
 #include "ins_task.h"
+#include "comm_task.h"
 #include "imu_solver.h"
 #include "cmsis_os.h"
 #include "FreeRTOS.h"
@@ -6,10 +7,11 @@
 #include <math.h>
 
 /* 合加速度门限（m/s²，包含静止时约 9.81 m/s² 的重力）；按实测调整。 */
-#define RECORD_ACCEL_THRESHOLD_MS2 30.0f
+#define RECORD_ACCEL_THRESHOLD_MS2 25.0f
 /* 回落到此值以下并持续 200 ms 后，允许下一次录像触发。 */
 #define RECORD_ACCEL_REARM_THRESHOLD_MS2 12.0f
 #define RECORD_ACCEL_REARM_MS 200u
+#define RECORD_SAMPLE_PERIOD_MS 10u
 
 /* Keil Watch: status 0 = ready; angles are in degrees. */
 volatile int bmi088_status = 1;
@@ -41,6 +43,10 @@ void INS_task(void)
     uint8_t record_armed = 1u;
     uint8_t below_rearm = 0u;
     uint32_t below_since_ms = 0u;
+    uint8_t recording = 0u;
+    uint32_t record_started_ms = 0u;
+    uint32_t record_seq = 0u;
+    uint32_t next_sample_ms = 0u;
     for (;;) {
         if (bmi088_status != 0) {
             bmi088_status = bmi088_init(&cfg);
@@ -74,13 +80,23 @@ void INS_task(void)
                 const float accel_sq = accel.x * accel.x +
                                        accel.y * accel.y + accel.z * accel.z;
                 const uint32_t now = HAL_GetTick();
-                g_record_accel_ms2 = sqrtf(accel_sq);
+                const float accel_norm = sqrtf(accel_sq);
+                g_record_accel_ms2 = accel_norm;
+                if ((uint32_t)(now - record_started_ms) >= RECORD_DURATION_MS) {
+                    recording = 0u;
+                }
                 if (record_armed &&
                     accel_sq > RECORD_ACCEL_THRESHOLD_MS2 * RECORD_ACCEL_THRESHOLD_MS2) {
                     record_armed = 0u;
                     below_rearm = 0u;
                     g_record_accel_triggered = 1u;
-                    g_record_accel_events++;
+                    if (!recording) {
+                        recording = 1u;
+                        record_started_ms = now;
+                        record_seq = 0u;
+                        next_sample_ms = 0u;
+                        g_record_accel_events++;
+                    }
                 } else if (!record_armed &&
                            accel_sq < RECORD_ACCEL_REARM_THRESHOLD_MS2 *
                                       RECORD_ACCEL_REARM_THRESHOLD_MS2) {
@@ -95,8 +111,20 @@ void INS_task(void)
                 } else {
                     below_rearm = 0u;
                 }
+
+                if (recording) {
+                    const uint32_t elapsed_ms = now - record_started_ms;
+                    if (elapsed_ms >= next_sample_ms) {
+                        comm_queue_record_sample(g_record_accel_events, record_seq++,
+                                                 elapsed_ms, &gyro, accel_norm,
+                                                 imu_solver_get());
+                        next_sample_ms = (elapsed_ms / RECORD_SAMPLE_PERIOD_MS + 1u) *
+                                         RECORD_SAMPLE_PERIOD_MS;
+                    }
+                }
             }
         } else {
+            below_rearm = 0u;
             bmi088_status = -5;
             imu_status = 1;
             osDelay(5);
@@ -104,6 +132,7 @@ void INS_task(void)
         }
         update_status = imu_solver_update();
         if (update_status < 0) {
+            below_rearm = 0u;
             bmi088_status = -5;
             imu_status = 1;
             osDelay(5);

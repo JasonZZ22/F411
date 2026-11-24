@@ -50,4 +50,5 @@ f411\freertos.o: ../User/APP/ins_task.h
 f411\freertos.o: ../Core/Inc/bmi088.h
 f411\freertos.o: ../User/APP/control_task.h
 f411\freertos.o: ../User/APP/comm_task.h
+f411\freertos.o: ../Core/Inc/imu_solver.h
 f411\freertos.o: ../User/APP/user_freertos.h
